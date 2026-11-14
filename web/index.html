@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudTrail Sentinel</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <header>
+      <h1>CloudTrail Sentinel</h1>
+      <div class="source-line"><span>Source : <strong id="source-name">—</strong></span><span>Événements importés : <span id="imported-events">—</span></span><span>Fenêtre : <span id="window-minutes">—</span> min · UTC</span></div>
+    </header>
+
+    <nav role="tablist" aria-label="Navigation">
+      <button type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true" tabindex="0" data-page="dashboard">Dashboard</button>
+      <button type="button" role="tab" id="tab-analysis" aria-controls="panel-analysis" aria-selected="false" tabindex="-1" data-page="analysis">Analyse des événements</button>
+      <button type="button" role="tab" id="tab-investigation" aria-controls="panel-investigation" aria-selected="false" tabindex="-1" data-page="investigation">Investigation des alertes</button>
+      <button type="button" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" tabindex="-1" data-page="evaluation">Évaluation des modèles</button>
+      <button type="button" role="tab" id="tab-demos" aria-controls="panel-demos" aria-selected="false" tabindex="-1" data-page="demos">Scénarios de démonstration</button>
+    </nav>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="error" role="alert" hidden></p>
+
+    <main>
+      <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+        <h2>Dashboard</h2>
+        <div class="metrics">
+          <div><span>Événements IAM</span><strong id="metric-events">—</strong></div>
+          <div><span>Identités analysées</span><strong id="metric-identities">—</strong></div>
+          <div><span>Anomalies détectées</span><strong id="metric-anomalies">—</strong></div>
+          <div><span>Alertes générées</span><strong id="metric-alerts">—</strong></div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="box"><h3>Chronologie des activités</h3><div id="activity-chart" class="chart"></div></section>
+          <section class="box"><h3>Répartition des verdicts</h3><div class="distribution" id="verdict-bar"><span id="normal-bar"></span><span id="anomaly-bar"></span></div><dl class="compact"><dt>Normal</dt><dd id="normal-count">—</dd><dt>Anormal</dt><dd id="anomaly-count">—</dd></dl></section>
+        </div>
+        <h3>Résultats</h3>
+        <div id="dashboard-results" class="table-wrap"></div>
+      </section>
+
+      <section id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+        <h2>Analyse des événements</h2>
+        <form id="upload-form" class="box form-line">
+          <label for="json-file">Importer un fichier JSON</label>
+          <input id="json-file" name="file" type="file" accept=".json,application/json" required>
+          <button type="submit">Exécuter la détection</button>
+        </form>
+        <div class="actions"><button type="button" id="load-normal" data-dataset="normal">Activité normale</button><button type="button" id="load-test" data-dataset="test">Données de test</button></div>
+        <div class="filters"><label for="identity-filter">Identité</label><select id="identity-filter"><option value="">Toutes</option></select><label class="check"><input type="checkbox" id="anomaly-filter"> Anomalies détectées</label></div>
+        <div id="analysis-results" class="table-wrap"></div>
+        <div class="actions"><a id="export-results" class="button secondary" aria-disabled="true">Résultats CSV</a><a id="export-alerts" class="button secondary" aria-disabled="true">Alertes CSV</a></div>
+      </section>
+
+      <section id="panel-investigation" role="tabpanel" aria-labelledby="tab-investigation" hidden>
+        <h2>Investigation des alertes</h2>
+        <div class="filters"><label for="window-select">Période d'activité</label><select id="window-select"></select><label class="check"><input type="checkbox" id="all-windows"> Toutes les fenêtres</label></div>
+        <p id="no-alerts" hidden>Aucune alerte</p>
+        <div id="investigation-detail" hidden>
+          <dl id="window-details" class="details box"></dl>
+          <h3>Caractéristiques comportementales</h3><div id="feature-table" class="table-wrap"></div>
+          <h3>Résultat des règles</h3><div id="rules-table" class="table-wrap"></div>
+          <h3>Chronologie</h3><div id="event-chart" class="chart box"></div>
+          <h3>Événements associés</h3><div id="event-table" class="table-wrap"></div>
+          <div class="actions"><a id="export-events" class="button secondary" aria-disabled="true">Événements CSV</a></div>
+          <details><summary>requestParameters · responseElements · userIdentity</summary><pre id="event-json"></pre></details>
+        </div>
+      </section>
+
+      <section id="panel-evaluation" role="tabpanel" aria-labelledby="tab-evaluation" hidden>
+        <div class="section-heading"><h2>Évaluation des modèles</h2><button type="button" id="evaluate">Évaluer</button></div>
+        <p class="metadata">Données de test : test.json</p>
+        <div id="evaluation-metrics" class="table-wrap"></div>
+        <h3>Matrice de confusion</h3><div id="confusion-matrices" class="matrices"></div>
+        <h3>Délai de détection</h3><div id="evaluation-delays" class="table-wrap"></div>
+        <h3>Faux positifs et faux négatifs</h3><div id="evaluation-errors" class="table-wrap"></div>
+      </section>
+
+      <section id="panel-demos" role="tabpanel" aria-labelledby="tab-demos" hidden>
+        <h2>Scénarios de démonstration</h2>
+        <div class="demo-buttons"><button type="button" id="demo-normal" data-dataset="normal">Activité normale</button><button type="button" id="demo-a" data-dataset="a">Scénario A</button><button type="button" id="demo-b" data-dataset="b">Scénario B</button><button type="button" id="demo-c" data-dataset="c">Scénario C</button></div>
+        <div id="demo-results" class="table-wrap"></div>
+      </section>
+    </main>
+    <footer>
+      <p>Une anomalie ne constitue pas automatiquement une attaque confirmée.</p>
+      <div id="prepare-panel"><button type="button" id="prepare">Génération et entraînement</button></div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+{
+  "dataset": "demo_b",
+  "events": {
+    "0d3bbace-cda4-59c4-ab4e-0d8a5490518b": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "cbf42726-c4e2-5b4a-99b5-cb9ce9077f4b": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "bdc83f5c-5020-5be5-88a4-40bef473da78": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "9bbde076-ddf2-59b7-bdab-4d1c94eb6f3e": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "e70c1647-7cdb-5c3e-8322-8e6d8920ef51": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "3ad4485b-9623-5f03-885e-57e1a4226720": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "4d629cb7-8f25-59b5-852a-7991c796d7aa": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "2f44f35b-09ee-5a35-816e-a76b596f0d05": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "6e4abd25-6571-53eb-9767-246a59ef1d81": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "837ebbfd-3187-5bf3-9783-993f1358f87c": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "b68f56f2-f85a-5be2-9aae-d9ab91c32400": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "4276f223-f20a-5703-923d-4af9cad89fe9": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "382a8280-2390-583a-b0f2-9ed75656c48b": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "3b4e46d6-baa5-59ec-a13b-a8a1fbe17b25": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "eaf5d7de-eda7-5eb0-a424-a4f04cfbe59f": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "b823cc8b-a77b-5327-95ea-73fb79c33537": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "81894c61-454c-55ba-8328-e38eacd5c6a0": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "d2de1097-20d2-5c68-867f-87f815e057c3": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "4ae8ab90-9f32-5870-baa9-c7480d83a96c": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "a2280e83-4b47-5a30-9cd7-1a0616a9ddde": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "f0f60dba-b6ab-5360-b653-cec2e807cdc3": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "a765e3f8-ed23-561d-892b-e341226a1f59": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "7630f346-0b9c-5586-93ee-799c1fcd6361": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "0ca12300-b440-58e7-873b-0c6e4fd57909": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "204e3920-5ec7-5939-b039-7c937d2161ca": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "69249b31-62ec-5db9-bb26-51400da79716": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "f8e7ae9e-5916-5594-83b9-3280086b2627": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "5ad447f0-c664-5ac3-bdc4-2eff6cdb84ed": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "40ef7d85-db58-5da5-b858-e99120ffc962": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    },
+    "a656d3fa-a51a-5ce7-971a-c4d40932dbf4": {
+      "is_anomaly": true,
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "demo_b-00000",
+      "scenario_type": "B",
+      "identity": "arn:aws:iam::123456789012:user/analyst-03",
+      "start": "2026-04-08T02:00:43Z",
+      "end": "2026-04-08T02:08:26Z",
+      "is_anomaly": true
+    }
+  ]
+}

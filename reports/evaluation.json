@@ -1,0 +1,204 @@
+{
+  "dataset": "test",
+  "unit": "identité IAM x fenêtre UTC semi-ouverte",
+  "window_minutes": 15,
+  "n_events": 2484,
+  "n_identities": 12,
+  "n_windows": 211,
+  "n_anomalous_windows": 30,
+  "n_normal_windows": 181,
+  "metrics": [
+    {
+      "method": "Règles",
+      "precision": 0.8571428571,
+      "recall": 0.8,
+      "f1": 0.8275862069,
+      "fpr": 0.0220994475,
+      "tp": 24,
+      "fp": 4,
+      "tn": 177,
+      "fn": 6,
+      "n_windows": 211
+    },
+    {
+      "method": "Isolation Forest",
+      "precision": 0.96,
+      "recall": 0.8,
+      "f1": 0.8727272727,
+      "fpr": 0.0055248619,
+      "tp": 24,
+      "fp": 1,
+      "tn": 180,
+      "fn": 6,
+      "n_windows": 211
+    }
+  ],
+  "by_scenario": [
+    {
+      "method": "Isolation Forest",
+      "scenario_type": "A",
+      "scenarios": 10,
+      "detected": 8,
+      "missed": 2,
+      "recall": 0.8,
+      "mean_delay_seconds_detected": 825.375,
+      "median_delay_seconds_detected": 810.5
+    },
+    {
+      "method": "Isolation Forest",
+      "scenario_type": "B",
+      "scenarios": 10,
+      "detected": 8,
+      "missed": 2,
+      "recall": 0.8,
+      "mean_delay_seconds_detected": 851.875,
+      "median_delay_seconds_detected": 863.0
+    },
+    {
+      "method": "Isolation Forest",
+      "scenario_type": "C",
+      "scenarios": 10,
+      "detected": 8,
+      "missed": 2,
+      "recall": 0.8,
+      "mean_delay_seconds_detected": 829.375,
+      "median_delay_seconds_detected": 820.5
+    },
+    {
+      "method": "Règles",
+      "scenario_type": "A",
+      "scenarios": 10,
+      "detected": 8,
+      "missed": 2,
+      "recall": 0.8,
+      "mean_delay_seconds_detected": 825.375,
+      "median_delay_seconds_detected": 810.5
+    },
+    {
+      "method": "Règles",
+      "scenario_type": "B",
+      "scenarios": 10,
+      "detected": 8,
+      "missed": 2,
+      "recall": 0.8,
+      "mean_delay_seconds_detected": 851.875,
+      "median_delay_seconds_detected": 863.0
+    },
+    {
+      "method": "Règles",
+      "scenario_type": "C",
+      "scenarios": 10,
+      "detected": 8,
+      "missed": 2,
+      "recall": 0.8,
+      "mean_delay_seconds_detected": 829.375,
+      "median_delay_seconds_detected": 820.5
+    }
+  ],
+  "confusion_matrices": {
+    "Règles": {
+      "labels": [
+        "Normal",
+        "Suspect"
+      ],
+      "rows": "vérité terrain",
+      "columns": "prédiction",
+      "matrix": [
+        [
+          177,
+          4
+        ],
+        [
+          6,
+          24
+        ]
+      ]
+    },
+    "Isolation Forest": {
+      "labels": [
+        "Normal",
+        "Suspect"
+      ],
+      "rows": "vérité terrain",
+      "columns": "prédiction",
+      "matrix": [
+        [
+          180,
+          1
+        ],
+        [
+          6,
+          24
+        ]
+      ]
+    }
+  },
+  "configuration": {
+    "window_minutes": 15,
+    "business_start_hour": 8,
+    "business_end_hour": 19,
+    "timezone": "UTC",
+    "rules": {
+      "privilege_changes": 3,
+      "access_key_followup_events": 15,
+      "access_denied": 5,
+      "sensitive_ip_count": 2
+    },
+    "model": {
+      "n_estimators": 200,
+      "max_samples": 256,
+      "contamination": "auto",
+      "random_state": 42,
+      "validation_fpr": 0.02
+    }
+  },
+  "model_threshold": 0.6681558868592903,
+  "provenance": {
+    "test": {
+      "file": "test.json",
+      "sha256": "cc9406b79020a1f72b593331be78cedcc653f489e3cd3dfb156551181f6a4cac",
+      "start": "2026-03-02T05:30:51+00:00",
+      "end": "2026-03-06T22:19:43+00:00"
+    },
+    "labels": {
+      "file": "test.labels.json",
+      "sha256": "fdd0ae01623d5dc0adef5e2cb8013056a6fb13e2bb07a26fb6b93e56779430cd"
+    },
+    "model": {
+      "file": "isolation_forest.joblib",
+      "sha256": "c32af0a5bfcb9836319e3315d85b2f5c902e73bc9e461a90ed14a4686b7aa7cc"
+    },
+    "training": {
+      "train": {
+        "file": "train.json",
+        "sha256": "62e09c533b03e82ccec72dc217279781f9965cbb4903b51aa1d2d1a572548db1",
+        "events": 4809,
+        "start": "2026-01-05 07:00:56+00:00",
+        "end": "2026-01-18 18:41:06+00:00"
+      },
+      "validation": {
+        "file": "validation.json",
+        "sha256": "8ab39989e1cb3f7018a13079cbb7b8e39f3b931d66eca8ec325db376d2392ea0",
+        "events": 1604,
+        "start": "2026-02-02 08:15:28+00:00",
+        "end": "2026-02-06 18:49:54+00:00"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.11.15",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "pydantic": "2.11.7",
+    "joblib": "1.5.1",
+    "streamlit": "1.45.1"
+  },
+  "limitations": [
+    "Données synthétiques : les performances ne démontrent aucune efficacité sur une infrastructure AWS réelle.",
+    "Délai hors ligne = fin de première fenêtre en alerte moins début du scénario ; fenêtres supposées closes.",
+    "Délais de livraison CloudTrail, d'ingestion et de calcul exclus ; les scénarios manqués ont un délai absent (JSON null), jamais zéro seconde.",
+    "Précision, rappel et F1 valent zéro si leur dénominateur est nul ; FPR non définie sans fenêtres normales.",
+    "Le score d'anomalie n'est pas une probabilité de compromission."
+  ]
+}

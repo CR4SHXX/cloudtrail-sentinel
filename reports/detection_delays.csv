@@ -1,0 +1,61 @@
+﻿method,scenario_id,scenario_type,identity,start,detected,first_alert_at,delay_seconds
+Règles,test-00181,A,arn:aws:iam::123456789012:user/analyst-06,2026-03-02 23:01:34+00:00,True,2026-03-02 23:15:00+00:00,806.0
+Règles,test-00182,A,arn:aws:iam::123456789012:user/analyst-09,2026-03-03 23:46:42+00:00,True,2026-03-04 00:00:00+00:00,798.0
+Règles,test-00183,A,arn:aws:iam::123456789012:user/analyst-02,2026-03-04 23:31:25+00:00,True,2026-03-04 23:45:00+00:00,815.0
+Règles,test-00184,A,arn:aws:iam::123456789012:user/analyst-05,2026-03-05 02:16:41+00:00,True,2026-03-05 02:30:00+00:00,799.0
+Règles,test-00185,A,arn:aws:iam::123456789012:user/analyst-08,2026-03-06 14:16:22+00:00,False,,
+Règles,test-00186,A,arn:aws:iam::123456789012:user/analyst-01,2026-03-02 20:15:21+00:00,True,2026-03-02 20:30:00+00:00,879.0
+Règles,test-00187,A,arn:aws:iam::123456789012:user/analyst-04,2026-03-03 23:01:05+00:00,True,2026-03-03 23:15:00+00:00,835.0
+Règles,test-00188,A,arn:aws:iam::123456789012:user/analyst-07,2026-03-04 02:16:46+00:00,True,2026-03-04 02:30:00+00:00,794.0
+Règles,test-00189,A,arn:aws:iam::123456789012:user/analyst-10,2026-03-05 23:00:23+00:00,True,2026-03-05 23:15:00+00:00,877.0
+Règles,test-00190,A,arn:aws:iam::123456789012:user/analyst-03,2026-03-06 09:45:55+00:00,False,,
+Règles,test-00191,B,arn:aws:iam::123456789012:user/analyst-07,2026-03-02 23:15:27+00:00,True,2026-03-02 23:30:00+00:00,873.0
+Règles,test-00192,B,arn:aws:iam::123456789012:user/analyst-10,2026-03-03 23:16:39+00:00,True,2026-03-03 23:30:00+00:00,801.0
+Règles,test-00193,B,arn:aws:iam::123456789012:user/analyst-03,2026-03-04 20:30:29+00:00,True,2026-03-04 20:45:00+00:00,871.0
+Règles,test-00194,B,arn:aws:iam::123456789012:user/analyst-06,2026-03-05 02:45:48+00:00,True,2026-03-05 03:00:00+00:00,852.0
+Règles,test-00195,B,arn:aws:iam::123456789012:user/analyst-09,2026-03-06 16:30:38+00:00,False,,
+Règles,test-00196,B,arn:aws:iam::123456789012:user/analyst-02,2026-03-02 23:00:25+00:00,True,2026-03-02 23:15:00+00:00,875.0
+Règles,test-00197,B,arn:aws:iam::123456789012:user/analyst-05,2026-03-03 23:15:45+00:00,True,2026-03-03 23:30:00+00:00,855.0
+Règles,test-00198,B,arn:aws:iam::123456789012:user/analyst-08,2026-03-04 03:46:26+00:00,True,2026-03-04 04:00:00+00:00,814.0
+Règles,test-00199,B,arn:aws:iam::123456789012:user/analyst-01,2026-03-05 20:30:26+00:00,True,2026-03-05 20:45:00+00:00,874.0
+Règles,test-00200,B,arn:aws:iam::123456789012:user/analyst-04,2026-03-06 11:30:57+00:00,False,,
+Règles,test-00201,C,arn:aws:iam::123456789012:user/analyst-08,2026-03-02 20:01:21+00:00,True,2026-03-02 20:15:00+00:00,819.0
+Règles,test-00202,C,arn:aws:iam::123456789012:user/analyst-01,2026-03-03 23:30:43+00:00,True,2026-03-03 23:45:00+00:00,857.0
+Règles,test-00203,C,arn:aws:iam::123456789012:user/analyst-04,2026-03-04 02:01:18+00:00,True,2026-03-04 02:15:00+00:00,822.0
+Règles,test-00204,C,arn:aws:iam::123456789012:user/analyst-07,2026-03-05 03:30:50+00:00,True,2026-03-05 03:45:00+00:00,850.0
+Règles,test-00205,C,arn:aws:iam::123456789012:user/analyst-10,2026-03-06 14:30:26+00:00,False,,
+Règles,test-00206,C,arn:aws:iam::123456789012:user/analyst-03,2026-03-02 23:16:37+00:00,True,2026-03-02 23:30:00+00:00,803.0
+Règles,test-00207,C,arn:aws:iam::123456789012:user/analyst-06,2026-03-03 23:46:29+00:00,True,2026-03-04 00:00:00+00:00,811.0
+Règles,test-00208,C,arn:aws:iam::123456789012:user/analyst-09,2026-03-04 02:30:32+00:00,True,2026-03-04 02:45:00+00:00,868.0
+Règles,test-00209,C,arn:aws:iam::123456789012:user/analyst-02,2026-03-05 03:01:35+00:00,True,2026-03-05 03:15:00+00:00,805.0
+Règles,test-00210,C,arn:aws:iam::123456789012:user/analyst-05,2026-03-06 14:46:46+00:00,False,,
+Isolation Forest,test-00181,A,arn:aws:iam::123456789012:user/analyst-06,2026-03-02 23:01:34+00:00,True,2026-03-02 23:15:00+00:00,806.0
+Isolation Forest,test-00182,A,arn:aws:iam::123456789012:user/analyst-09,2026-03-03 23:46:42+00:00,True,2026-03-04 00:00:00+00:00,798.0
+Isolation Forest,test-00183,A,arn:aws:iam::123456789012:user/analyst-02,2026-03-04 23:31:25+00:00,True,2026-03-04 23:45:00+00:00,815.0
+Isolation Forest,test-00184,A,arn:aws:iam::123456789012:user/analyst-05,2026-03-05 02:16:41+00:00,True,2026-03-05 02:30:00+00:00,799.0
+Isolation Forest,test-00185,A,arn:aws:iam::123456789012:user/analyst-08,2026-03-06 14:16:22+00:00,False,,
+Isolation Forest,test-00186,A,arn:aws:iam::123456789012:user/analyst-01,2026-03-02 20:15:21+00:00,True,2026-03-02 20:30:00+00:00,879.0
+Isolation Forest,test-00187,A,arn:aws:iam::123456789012:user/analyst-04,2026-03-03 23:01:05+00:00,True,2026-03-03 23:15:00+00:00,835.0
+Isolation Forest,test-00188,A,arn:aws:iam::123456789012:user/analyst-07,2026-03-04 02:16:46+00:00,True,2026-03-04 02:30:00+00:00,794.0
+Isolation Forest,test-00189,A,arn:aws:iam::123456789012:user/analyst-10,2026-03-05 23:00:23+00:00,True,2026-03-05 23:15:00+00:00,877.0
+Isolation Forest,test-00190,A,arn:aws:iam::123456789012:user/analyst-03,2026-03-06 09:45:55+00:00,False,,
+Isolation Forest,test-00191,B,arn:aws:iam::123456789012:user/analyst-07,2026-03-02 23:15:27+00:00,True,2026-03-02 23:30:00+00:00,873.0
+Isolation Forest,test-00192,B,arn:aws:iam::123456789012:user/analyst-10,2026-03-03 23:16:39+00:00,True,2026-03-03 23:30:00+00:00,801.0
+Isolation Forest,test-00193,B,arn:aws:iam::123456789012:user/analyst-03,2026-03-04 20:30:29+00:00,True,2026-03-04 20:45:00+00:00,871.0
+Isolation Forest,test-00194,B,arn:aws:iam::123456789012:user/analyst-06,2026-03-05 02:45:48+00:00,True,2026-03-05 03:00:00+00:00,852.0
+Isolation Forest,test-00195,B,arn:aws:iam::123456789012:user/analyst-09,2026-03-06 16:30:38+00:00,False,,
+Isolation Forest,test-00196,B,arn:aws:iam::123456789012:user/analyst-02,2026-03-02 23:00:25+00:00,True,2026-03-02 23:15:00+00:00,875.0
+Isolation Forest,test-00197,B,arn:aws:iam::123456789012:user/analyst-05,2026-03-03 23:15:45+00:00,True,2026-03-03 23:30:00+00:00,855.0
+Isolation Forest,test-00198,B,arn:aws:iam::123456789012:user/analyst-08,2026-03-04 03:46:26+00:00,True,2026-03-04 04:00:00+00:00,814.0
+Isolation Forest,test-00199,B,arn:aws:iam::123456789012:user/analyst-01,2026-03-05 20:30:26+00:00,True,2026-03-05 20:45:00+00:00,874.0
+Isolation Forest,test-00200,B,arn:aws:iam::123456789012:user/analyst-04,2026-03-06 11:30:57+00:00,False,,
+Isolation Forest,test-00201,C,arn:aws:iam::123456789012:user/analyst-08,2026-03-02 20:01:21+00:00,True,2026-03-02 20:15:00+00:00,819.0
+Isolation Forest,test-00202,C,arn:aws:iam::123456789012:user/analyst-01,2026-03-03 23:30:43+00:00,True,2026-03-03 23:45:00+00:00,857.0
+Isolation Forest,test-00203,C,arn:aws:iam::123456789012:user/analyst-04,2026-03-04 02:01:18+00:00,True,2026-03-04 02:15:00+00:00,822.0
+Isolation Forest,test-00204,C,arn:aws:iam::123456789012:user/analyst-07,2026-03-05 03:30:50+00:00,True,2026-03-05 03:45:00+00:00,850.0
+Isolation Forest,test-00205,C,arn:aws:iam::123456789012:user/analyst-10,2026-03-06 14:30:26+00:00,False,,
+Isolation Forest,test-00206,C,arn:aws:iam::123456789012:user/analyst-03,2026-03-02 23:16:37+00:00,True,2026-03-02 23:30:00+00:00,803.0
+Isolation Forest,test-00207,C,arn:aws:iam::123456789012:user/analyst-06,2026-03-03 23:46:29+00:00,True,2026-03-04 00:00:00+00:00,811.0
+Isolation Forest,test-00208,C,arn:aws:iam::123456789012:user/analyst-09,2026-03-04 02:30:32+00:00,True,2026-03-04 02:45:00+00:00,868.0
+Isolation Forest,test-00209,C,arn:aws:iam::123456789012:user/analyst-02,2026-03-05 03:01:35+00:00,True,2026-03-05 03:15:00+00:00,805.0
+Isolation Forest,test-00210,C,arn:aws:iam::123456789012:user/analyst-05,2026-03-06 14:46:46+00:00,False,,

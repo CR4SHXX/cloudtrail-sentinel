@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "schema_version": 1,
+    "features": [
+      "event_count",
+      "unique_actions",
+      "failed_requests",
+      "sensitive_actions",
+      "unique_source_ips",
+      "off_hours_events",
+      "privilege_changes"
+    ],
+    "window_minutes": 15,
+    "business_start_hour": 8,
+    "business_end_hour": 19,
+    "timezone": "UTC",
+    "sensitive_actions": [
+      "AddUserToGroup",
+      "AttachGroupPolicy",
+      "AttachRolePolicy",
+      "AttachUserPolicy",
+      "CreateAccessKey",
+      "CreatePolicyVersion",
+      "CreateRole",
+      "CreateUser",
+      "DeleteAccessKey",
+      "DeleteRole",
+      "DeleteRolePolicy",
+      "DeleteUser",
+      "DeleteUserPolicy",
+      "DetachRolePolicy",
+      "DetachUserPolicy",
+      "PutGroupPolicy",
+      "PutRolePolicy",
+      "PutUserPolicy",
+      "SetDefaultPolicyVersion",
+      "UpdateAccessKey",
+      "UpdateAssumeRolePolicy"
+    ],
+    "privilege_actions": [
+      "AddUserToGroup",
+      "AttachGroupPolicy",
+      "AttachRolePolicy",
+      "AttachUserPolicy",
+      "CreatePolicyVersion",
+      "PutGroupPolicy",
+      "PutRolePolicy",
+      "PutUserPolicy",
+      "SetDefaultPolicyVersion",
+      "UpdateAssumeRolePolicy"
+    ]
+  },
+  "contract_hash": "84b8ee70fccf70a71679e9adcb0ec1afe8ec14c2aab6fe5a4aeb2cf2c1c2772e",
+  "python_version": "3.11.15",
+  "sklearn_version": "1.6.1",
+  "parameters": {
+    "bootstrap": false,
+    "contamination": "auto",
+    "max_features": 1.0,
+    "max_samples": 256,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "training_windows": 529,
+  "validation_windows": 179,
+  "threshold": 0.6681558868592903,
+  "score_definition": "-IsolationForest.score_samples ; score élevé = plus atypique",
+  "decision": "anomaly_score > threshold",
+  "calibration": "quantile supérieur des scores de validation normale, sans labels de test",
+  "target_validation_fpr": 0.02,
+  "observed_validation_fpr": 0.01675977653631285,
+  "normal_feature_medians": {
+    "event_count": 8.0,
+    "unique_actions": 5.0,
+    "failed_requests": 0.0,
+    "sensitive_actions": 0.0,
+    "unique_source_ips": 1.0,
+    "off_hours_events": 0.0,
+    "privilege_changes": 0.0
+  },
+  "normal_feature_q95": {
+    "event_count": 13.0,
+    "unique_actions": 8.599999999999966,
+    "failed_requests": 2.0,
+    "sensitive_actions": 1.0,
+    "unique_source_ips": 1.599999999999966,
+    "off_hours_events": 0.0,
+    "privilege_changes": 1.0
+  },
+  "provenance": {
+    "train": {
+      "file": "train.json",
+      "sha256": "62e09c533b03e82ccec72dc217279781f9965cbb4903b51aa1d2d1a572548db1",
+      "events": 4809,
+      "start": "2026-01-05 07:00:56+00:00",
+      "end": "2026-01-18 18:41:06+00:00"
+    },
+    "validation": {
+      "file": "validation.json",
+      "sha256": "8ab39989e1cb3f7018a13079cbb7b8e39f3b931d66eca8ec325db376d2392ea0",
+      "events": 1604,
+      "start": "2026-02-02 08:15:28+00:00",
+      "end": "2026-02-06 18:49:54+00:00"
+    }
+  }
+}

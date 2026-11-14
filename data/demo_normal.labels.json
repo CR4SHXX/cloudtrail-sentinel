@@ -1,0 +1,78 @@
+{
+  "dataset": "demo_normal",
+  "events": {
+    "bc5358f2-8981-5c7f-99f0-ff6c16d9ea89": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal"
+    },
+    "809cd939-517b-58ba-8f2e-5a7a76f106d5": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal"
+    },
+    "64fa9ca4-867a-5a60-8ee7-50dd56954845": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal"
+    },
+    "117dde85-8b6d-5a6f-92bb-15baef7dbb02": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal"
+    },
+    "6a844e92-7d36-51de-ab83-722df35bf004": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal"
+    },
+    "84e239e9-8591-5329-8c5d-1ef96c9b093c": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal"
+    },
+    "dc20029b-3223-5178-9487-3af9c2fd495f": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00001",
+      "scenario_type": "authorized_admin"
+    },
+    "7af6987c-db3d-54c7-aaa3-e1d2d5dc4a23": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00001",
+      "scenario_type": "authorized_admin"
+    },
+    "e815d9cc-c5bd-516b-9b37-113901901a3f": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00001",
+      "scenario_type": "authorized_admin"
+    },
+    "147046c0-d89a-5a92-a0d5-e3db2fd78f68": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00001",
+      "scenario_type": "authorized_admin"
+    },
+    "d1b5fe37-3883-52be-bb33-fcae00599b85": {
+      "is_anomaly": false,
+      "scenario_id": "demo_normal-00001",
+      "scenario_type": "authorized_admin"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "demo_normal-00000",
+      "scenario_type": "normal",
+      "identity": "arn:aws:iam::123456789012:user/analyst-01",
+      "start": "2026-04-06T10:00:46Z",
+      "end": "2026-04-06T10:10:42Z",
+      "is_anomaly": false
+    },
+    {
+      "scenario_id": "demo_normal-00001",
+      "scenario_type": "authorized_admin",
+      "identity": "arn:aws:iam::123456789012:user/admin-platform",
+      "start": "2026-04-06T11:01:15Z",
+      "end": "2026-04-06T11:05:19Z",
+      "is_anomaly": false
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "window_minutes": 15,
+  "business_start_hour": 8,
+  "business_end_hour": 19,
+  "timezone": "UTC",
+  "rules": {
+    "privilege_changes": 3,
+    "access_key_followup_events": 15,
+    "access_denied": 5,
+    "sensitive_ip_count": 2
+  },
+  "model": {
+    "n_estimators": 200,
+    "max_samples": 256,
+    "contamination": "auto",
+    "random_state": 42,
+    "validation_fpr": 0.02
+  }
+}

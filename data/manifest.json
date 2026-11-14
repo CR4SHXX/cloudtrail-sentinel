@@ -1,0 +1,114 @@
+{
+  "generator_version": 1,
+  "seed": 42,
+  "timezone": "UTC",
+  "window_minutes": 15,
+  "synthetic_only": true,
+  "note": "Labels séparés. Train/validation normaux. Test figé, scénarios subtils inclus.",
+  "datasets": {
+    "train": {
+      "events": 4809,
+      "identities": 12,
+      "sessions": 529,
+      "anomalous_events": 0,
+      "scenario_counts": {
+        "authorized_admin": 29,
+        "authorized_ip_rotation": 24,
+        "normal": 450,
+        "normal_peak": 26
+      },
+      "first_event": "2026-01-05T07:00:56Z",
+      "last_event": "2026-01-18T18:41:06Z",
+      "sha256": "62e09c533b03e82ccec72dc217279781f9965cbb4903b51aa1d2d1a572548db1",
+      "labels_sha256": "9992312e3aece702792276e60249d2c18ee44897c421a789aaf88325f262edb2"
+    },
+    "validation": {
+      "events": 1604,
+      "identities": 12,
+      "sessions": 179,
+      "anomalous_events": 0,
+      "scenario_counts": {
+        "authorized_admin": 13,
+        "authorized_ip_rotation": 8,
+        "normal": 148,
+        "normal_peak": 10
+      },
+      "first_event": "2026-02-02T08:15:28Z",
+      "last_event": "2026-02-06T18:49:54Z",
+      "sha256": "8ab39989e1cb3f7018a13079cbb7b8e39f3b931d66eca8ec325db376d2392ea0",
+      "labels_sha256": "ecee5b9bb9f8db98d77f547743b799f63a0dc7bdf5f8d47b46b1f91449ecfa09"
+    },
+    "test": {
+      "events": 2484,
+      "identities": 12,
+      "sessions": 211,
+      "anomalous_events": 872,
+      "scenario_counts": {
+        "A": 10,
+        "B": 10,
+        "C": 10,
+        "authorized_admin": 13,
+        "authorized_ip_rotation": 6,
+        "normal": 153,
+        "normal_peak": 9
+      },
+      "first_event": "2026-03-02T05:30:51Z",
+      "last_event": "2026-03-06T22:19:43Z",
+      "sha256": "cc9406b79020a1f72b593331be78cedcc653f489e3cd3dfb156551181f6a4cac",
+      "labels_sha256": "fdd0ae01623d5dc0adef5e2cb8013056a6fb13e2bb07a26fb6b93e56779430cd"
+    },
+    "demo_normal": {
+      "events": 11,
+      "identities": 2,
+      "sessions": 2,
+      "anomalous_events": 0,
+      "scenario_counts": {
+        "authorized_admin": 1,
+        "normal": 1
+      },
+      "first_event": "2026-04-06T10:00:46Z",
+      "last_event": "2026-04-06T11:05:19Z",
+      "sha256": "51e518e6eb4d408311ad6d6a87fb0bd94c64844a369c673e61816c73ed9d44db",
+      "labels_sha256": "ba476c18a4faf5b1592a3d29e4fdfdb30f2fc7e84b5345a08a060a89c23b742a"
+    },
+    "demo_a": {
+      "events": 16,
+      "identities": 1,
+      "sessions": 1,
+      "anomalous_events": 16,
+      "scenario_counts": {
+        "A": 1
+      },
+      "first_event": "2026-04-07T02:00:23Z",
+      "last_event": "2026-04-07T02:05:40Z",
+      "sha256": "53d4f184d2a3839107f6176de35ee9f7f440957ff71421bcd92701c12dadc1c5",
+      "labels_sha256": "d11d1b7780ecabddc3d2a17ebc9fb16373a2c16fcd200453c2520cbc85ba8b35"
+    },
+    "demo_b": {
+      "events": 30,
+      "identities": 1,
+      "sessions": 1,
+      "anomalous_events": 30,
+      "scenario_counts": {
+        "B": 1
+      },
+      "first_event": "2026-04-08T02:00:43Z",
+      "last_event": "2026-04-08T02:08:26Z",
+      "sha256": "85c6965c8e71d2b66a94487a375478acf7ed137aa7fa03e214ee1712a18cb7e2",
+      "labels_sha256": "ad4705e7fa2de087b472ce2c5c205db9c95b65f095e182c581b035a753e3079f"
+    },
+    "demo_c": {
+      "events": 60,
+      "identities": 1,
+      "sessions": 1,
+      "anomalous_events": 60,
+      "scenario_counts": {
+        "C": 1
+      },
+      "first_event": "2026-04-09T02:01:28Z",
+      "last_event": "2026-04-09T02:08:14Z",
+      "sha256": "dd04b8320952e431c51d43f64341a36899ce53ecfcdf7c048e61338cd08e8c5f",
+      "labels_sha256": "607a4ebd130c2937e6345fd5ca3d63ddd3be953f2b893abdc6f477c93f933a60"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "Règles": {
+    "labels": [
+      "Normal",
+      "Suspect"
+    ],
+    "rows": "vérité terrain",
+    "columns": "prédiction",
+    "matrix": [
+      [
+        177,
+        4
+      ],
+      [
+        6,
+        24
+      ]
+    ]
+  },
+  "Isolation Forest": {
+    "labels": [
+      "Normal",
+      "Suspect"
+    ],
+    "rows": "vérité terrain",
+    "columns": "prédiction",
+    "matrix": [
+      [
+        180,
+        1
+      ],
+      [
+        6,
+        24
+      ]
+    ]
+  }
+}

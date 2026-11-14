@@ -1,0 +1,11 @@
+.venv/
+.runtime/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+tmp/
+*.log
+CloudTrail_Sentinel.zip
+.streamlit/secrets.toml
