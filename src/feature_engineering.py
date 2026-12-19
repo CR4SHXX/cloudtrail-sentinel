@@ -19,12 +19,7 @@ def build_windows(events_df: pd.DataFrame, settings: Settings | None = None) -> 
     settings = settings or get_settings()
     duration = pd.Timedelta(minutes=settings.window_minutes)
     if events_df.empty:
-        result = pd.DataFrame(columns=WINDOW_COLUMNS)
-        result["window_start"] = pd.to_datetime(result["window_start"], utc=True)
-        result["window_end"] = pd.to_datetime(result["window_end"], utc=True)
-        for feature in FEATURE_COLUMNS:
-            result[feature] = result[feature].astype("int64")
-        return result
+        return _window_frame([])
 
     frame = events_df.sort_values(["timestamp", "event_id"], kind="stable").copy()
     frame["_window_start"] = frame["timestamp"].dt.floor(f"{settings.window_minutes}min")
@@ -44,7 +39,16 @@ def build_windows(events_df: pd.DataFrame, settings: Settings | None = None) -> 
             "off_hours_events": group["is_off_hours"].sum(),
             "privilege_changes": group["is_privilege"].sum(),
         })
+    result = _window_frame(rows)
+    return result.sort_values(["window_start", "identity"], kind="stable").reset_index(drop=True)
+
+
+def _window_frame(rows: list[dict]) -> pd.DataFrame:
+    """Construit le tableau de sortie et fixe les types de ses colonnes."""
     result = pd.DataFrame(rows, columns=WINDOW_COLUMNS)
+    # Même schéma pour zéro, une ou plusieurs fenêtres.
+    for column in ("window_start", "window_end"):
+        result[column] = pd.to_datetime(result[column], utc=True)
     for feature in FEATURE_COLUMNS:
         result[feature] = result[feature].astype("int64")
-    return result.sort_values(["window_start", "identity"], kind="stable").reset_index(drop=True)
+    return result

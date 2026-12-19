@@ -74,6 +74,11 @@ class CloudTrailEvent(BaseModel):
         return value
 
 
+def _reject_json_constant(value: str) -> None:
+    # Le décodeur Python tolère ces valeurs, mais la norme JSON les interdit.
+    raise DataValidationError("JSON invalide : NaN et Infinity sont interdits.")
+
+
 def _decode(source: Any) -> Any:
     if isinstance(source, Path):
         try:
@@ -105,7 +110,7 @@ def _decode(source: Any) -> Any:
         if len(source.encode("utf-8")) > MAX_INPUT_BYTES:
             raise DataValidationError("Fichier trop volumineux (limite : 20 Mio).")
         try:
-            return json.loads(source.lstrip("\ufeff"))
+            return json.loads(source.lstrip("\ufeff"), parse_constant=_reject_json_constant)
         except json.JSONDecodeError as exc:
             raise DataValidationError(f"JSON invalide à la ligne {exc.lineno}, colonne {exc.colno}.") from exc
     return source

@@ -111,3 +111,98 @@ def test_configurable_windows_and_off_hours():
     assert result.iloc[0].event_count == 2
     assert result.iloc[0].off_hours_events == 2
     assert result.iloc[0].window_end == pd.Timestamp("2026-01-01T09:30:00Z")
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_nonstandard_json_numbers_rejected_even_in_extra_fields(constant):
+    document = json.dumps({"Records": [make_event()]})
+    document = document[:-1] + ', "extra": ' + constant + '}'
+    with pytest.raises(DataValidationError, match="JSON invalide"):
+        load_events(document)
+
+
+@pytest.mark.parametrize("source", ['{"Records": [}', '{"Records": []} trailing', '{"Records": [],}'])
+def test_broken_json_syntax(source):
+    with pytest.raises(DataValidationError, match="ligne.*colonne"):
+        load_events(source)
+
+
+def test_bom_and_missing_file(tmp_path):
+    assert len(load_events(b'\xef\xbb\xbf' + json.dumps([make_event()]).encode())) == 1
+    with pytest.raises(DataValidationError, match="Lecture"):
+        load_events(tmp_path / "missing.json")
+
+
+def test_size_and_event_limits(monkeypatch):
+    import src.data_loader as loader
+    monkeypatch.setattr(loader, "MAX_INPUT_BYTES", 2)
+    for source in (b"[ ]", "[ ]"):
+        with pytest.raises(DataValidationError, match="volumineux"):
+            load_events(source)
+    monkeypatch.setattr(loader, "MAX_EVENTS", 1)
+    with pytest.raises(DataValidationError, match="Trop"):
+        load_events([make_event(), make_event("2")])
+
+
+def test_midnight_fractional_boundary_and_offset_equivalence():
+    records = [
+        make_event("before", "2026-01-01T23:59:59.999999Z"),
+        make_event("at", "2026-01-02T00:00:00Z"),
+        make_event("offset", "2026-01-02T01:00:00+01:00"),
+    ]
+    windows = build_windows(prepare_events(load_events(records)), Settings())
+    assert windows.event_ids.tolist() == [["before"], ["at", "offset"]]
+    assert windows.window_start.tolist() == [pd.Timestamp("2026-01-01T23:45Z"), pd.Timestamp("2026-01-02T00:00Z")]
+    assert windows.off_hours_events.tolist() == [1, 2]
+
+
+@pytest.mark.parametrize("time,expected", [("07:59:59", True), ("08:00:00", False), ("18:59:59", False), ("19:00:00", True)])
+def test_business_hours_are_half_open_utc(time, expected):
+    frame = prepare_events(load_events([make_event(time=f"2026-01-01T{time}Z")]), Settings())
+    assert bool(frame.iloc[0].is_off_hours) is expected
+
+
+def test_role_sessions_and_fallback_accounts_remain_separate():
+    identities = [
+        {"type": "AssumedRole", "arn": f"arn:aws:sts::111122223333:assumed-role/admin/{session}"}
+        for session in ("one", "two")
+    ] + [
+        {"type": "IAMUser", "accountId": account, "principalId": "same-principal"}
+        for account in ("111122223333", "444455556666")
+    ]
+    windows = build_windows(prepare_events(load_events([
+        make_event(str(i), userIdentity=identity) for i, identity in enumerate(identities)
+    ])))
+    assert len(windows) == windows.identity.nunique() == 4
+    assert windows.event_count.tolist() == [1] * 4
+
+
+def test_all_features_count_events_not_just_distinct_actions():
+    records = [
+        make_event("1", "2026-01-01T19:01:00Z", "AttachUserPolicy", errorCode="AccessDenied"),
+        make_event("2", "2026-01-01T19:01:00Z", "AttachUserPolicy", errorCode="Throttling", sourceIPAddress="192.0.2.2"),
+        make_event("3", "2026-01-01T19:02:00Z", "CreateAccessKey"),
+        make_event("4", "2026-01-01T19:03:00Z", "GetUser", errorCode=""),
+    ]
+    frame = prepare_events(load_events(list(reversed(records))))
+    windows = build_windows(frame, Settings())
+    assert windows.iloc[0][FEATURE_COLUMNS].tolist() == [4, 3, 2, 3, 2, 4, 2]
+    assert windows.iloc[0].event_ids == ["1", "2", "3", "4"]
+    assert all(str(dtype) == "int64" for dtype in windows[FEATURE_COLUMNS].dtypes)
+
+
+def test_empty_windows_keep_numeric_and_utc_types():
+    windows = build_windows(pd.DataFrame())
+    assert list(windows.columns) == WINDOW_COLUMNS
+    assert all(str(dtype) == "int64" for dtype in windows[FEATURE_COLUMNS].dtypes)
+    assert str(windows.window_start.dtype) == str(windows.window_end.dtype) == "datetime64[ns, UTC]"
+
+
+def test_documented_example():
+    record = make_event("example-1", "2026-01-01T20:01:00+01:00", "AttachUserPolicy", errorCode="AccessDenied")
+    windows = build_windows(prepare_events(load_events(json.dumps({"Records": [record]})), Settings()), Settings())
+    row = windows.iloc[0]
+    assert row[FEATURE_COLUMNS].tolist() == [1] * 7
+    assert row.window_start == pd.Timestamp("2026-01-01T19:00:00Z")
+    assert row.window_end == pd.Timestamp("2026-01-01T19:15:00Z")
+    assert row.window_id == "arn:aws:iam::111122223333:user/alice|2026-01-01T19:00:00+00:00"
+    assert row.event_ids == ["example-1"]
