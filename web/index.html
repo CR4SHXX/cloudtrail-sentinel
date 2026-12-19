@@ -15,11 +15,11 @@
     </header>
 
     <nav role="tablist" aria-label="Navigation">
-      <button type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true" tabindex="0" data-page="dashboard">Dashboard</button>
-      <button type="button" role="tab" id="tab-analysis" aria-controls="panel-analysis" aria-selected="false" tabindex="-1" data-page="analysis">Analyse des événements</button>
-      <button type="button" role="tab" id="tab-investigation" aria-controls="panel-investigation" aria-selected="false" tabindex="-1" data-page="investigation">Investigation des alertes</button>
-      <button type="button" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" tabindex="-1" data-page="evaluation">Évaluation des modèles</button>
-      <button type="button" role="tab" id="tab-demos" aria-controls="panel-demos" aria-selected="false" tabindex="-1" data-page="demos">Scénarios de démonstration</button>
+      <button type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true" tabindex="0" data-page="dashboard">Vue d’ensemble</button>
+      <button type="button" role="tab" id="tab-analysis" aria-controls="panel-analysis" aria-selected="false" tabindex="-1" data-page="analysis">Importer et analyser</button>
+      <button type="button" role="tab" id="tab-investigation" aria-controls="panel-investigation" aria-selected="false" tabindex="-1" data-page="investigation">Examiner les alertes</button>
+      <button type="button" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" tabindex="-1" data-page="evaluation">Évaluation</button>
+      <button type="button" role="tab" id="tab-demos" aria-controls="panel-demos" aria-selected="false" tabindex="-1" data-page="demos">Exemples</button>
     </nav>
 
     <p id="status" role="status" aria-live="polite"></p>
@@ -27,11 +27,14 @@
 
     <main>
       <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
-        <h2>Dashboard</h2>
+        <div class="section-heading">
+          <h2>Vue d’ensemble</h2>
+          <button type="button" id="generate">Générer et analyser</button>
+        </div>
         <div class="metrics">
           <div><span>Événements IAM</span><strong id="metric-events">—</strong></div>
           <div><span>Identités analysées</span><strong id="metric-identities">—</strong></div>
-          <div><span>Anomalies détectées</span><strong id="metric-anomalies">—</strong></div>
+          <div><span>Fenêtres signalées</span><strong id="metric-anomalies">—</strong></div>
           <div><span>Alertes générées</span><strong id="metric-alerts">—</strong></div>
         </div>
         <div class="dashboard-grid">
@@ -81,13 +84,16 @@
 
       <section id="panel-demos" role="tabpanel" aria-labelledby="tab-demos" hidden>
         <h2>Scénarios de démonstration</h2>
-        <div class="demo-buttons"><button type="button" id="demo-normal" data-dataset="normal">Activité normale</button><button type="button" id="demo-a" data-dataset="a">Scénario A</button><button type="button" id="demo-b" data-dataset="b">Scénario B</button><button type="button" id="demo-c" data-dataset="c">Scénario C</button></div>
+        <div class="demo-buttons"><button type="button" data-dataset="mixed">Démo mixte · 24 fenêtres</button><button type="button" id="demo-normal" data-dataset="normal">Activité normale</button><button type="button" id="demo-a" data-dataset="a">A — Modifications de droits</button><button type="button" id="demo-b" data-dataset="b">B — Création de clé</button><button type="button" id="demo-c" data-dataset="c">C — Refus d’accès répétés</button></div>
         <div id="demo-results" class="table-wrap"></div>
       </section>
     </main>
     <footer>
-      <p>Une anomalie ne constitue pas automatiquement une attaque confirmée.</p>
-      <div id="prepare-panel"><button type="button" id="prepare">Génération et entraînement</button></div>
+      <details id="prepare-panel"><summary>Paramètres avancés du modèle</summary>
+        <p>Entraîne et remplace le modèle avec les données d’entraînement et de validation existantes. Les résultats affichés restent ceux de la dernière analyse.</p>
+        <button type="button" id="prepare">Entraîner le modèle</button>
+        <p id="training-result" role="status"></p>
+      </details>
     </footer>
   </div>
 </body>

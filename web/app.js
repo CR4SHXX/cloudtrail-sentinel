@@ -125,8 +125,8 @@ async function task(label, action) {
   $("error").textContent = "";
   $("status").textContent = `${label}…`;
   try {
-    await action();
-    $("status").textContent = "";
+    const message = await action();
+    $("status").textContent = message || "";
   } catch (error) {
     $("error").textContent = error.message;
     $("error").hidden = false;
@@ -231,7 +231,7 @@ function setAnalysis(analysis) {
   $("normal-bar").style.width = `${analysis.results.length ? 100 * normal / analysis.results.length : 0}%`;
   $("anomaly-bar").style.width = `${analysis.results.length ? 100 * anomaly / analysis.results.length : 0}%`;
   renderActivity(analysis.results);
-  table("dashboard-results", resultColumns(), analysis.results.slice(0, 10));
+  table("dashboard-results", resultColumns(), analysis.results);
   table("demo-results", resultColumns(), analysis.results);
   const identities = [...new Set(analysis.results.map((row) => row.identity))].sort();
   $("identity-filter").replaceChildren(element("option", "Toutes"));
@@ -385,10 +385,29 @@ $("anomaly-filter").addEventListener("change", renderAnalysisResults);
 $("all-windows").addEventListener("change", updateWindowSelect);
 $("window-select").addEventListener("change", renderInvestigation);
 $("evaluate").addEventListener("click", evaluate);
-$("prepare").addEventListener("click", () => task("Génération et entraînement", async () => {
-  const status = await request("/api/prepare", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-  $("prepare-panel").hidden = false;
-  setAnalysis(await request("/api/analysis"));
+function postEmpty(url) {
+  return request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+}
+
+$("generate").addEventListener("click", () => task("Génération et analyse", async () => {
+  const analysis = await postEmpty("/api/generate");
+  setAnalysis(analysis);
+  const flagged = analysis.summary.anomalies;
+  return `Modèle existant utilisé · ${analysis.results.length - flagged} fenêtres normales et ${flagged} signalées.`;
+}));
+
+$("prepare").addEventListener("click", () => task("Entraînement", async () => {
+  $("training-result").textContent = "";
+  $("prepare").textContent = "Entraînement en cours…";
+  try {
+    await postEmpty("/api/prepare");
+    $("training-result").textContent = "Modèle entraîné et sauvegardé. Il sera utilisé à la prochaine analyse.";
+  } catch (error) {
+    $("training-result").textContent = error.message;
+    throw error;
+  } finally {
+    $("prepare").textContent = "Entraîner le modèle";
+  }
 }));
 
 task("Chargement", async () => {

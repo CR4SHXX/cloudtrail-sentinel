@@ -14,6 +14,7 @@ import webbrowser
 from src.anomaly_detector import AnomalyDetector
 from src.config import DATA_DIR, MODEL_PATH, ROOT, get_settings
 from src.evaluation import evaluate_independent_test
+from src.data_generator import mixed_demo
 from src.pipeline import analyze, csv_bytes
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -32,6 +33,7 @@ class SentinelService:
     def __init__(self):
         self._model = None
         self._model_stamp = None
+        self._demo_seed = 42
         self._analyses = OrderedDict()
         self._lock = threading.RLock()
 
@@ -72,6 +74,9 @@ class SentinelService:
             return dto
 
     def demo(self, dataset):
+        if dataset == "mixed":
+            with self._lock:
+                return self.analyze_source(mixed_demo(self._demo_seed), f"demo_mixte_{self._demo_seed}.json")
         if not isinstance(dataset, str) or dataset not in DEMO_FILES:
             raise ValueError("Dataset inconnu.")
         name = DEMO_FILES[dataset]
@@ -101,13 +106,21 @@ class SentinelService:
                 frame = result.events[result.events.event_id.isin(selected.iloc[0].event_ids)]
             return csv_bytes(frame)
 
-    def prepare(self):
-        from scripts.bootstrap import bootstrap
+    def generate(self):
         with self._lock:
-            bootstrap()
+            seed = uuid4().int % 1_000_000_000
+            if seed == self._demo_seed:
+                seed += 1
+            result = self.analyze_source(mixed_demo(seed), f"demo_mixte_{seed}.json")
+            self._demo_seed = seed
+            return result
+
+    def prepare(self):
+        from scripts.train_model import train_model
+        with self._lock:
+            train_model()
             self._model = None
             self._model_stamp = None
-            self._analyses.clear()
             return self.status()
 
 
@@ -183,7 +196,7 @@ class SentinelHandler(BaseHTTPRequestHandler):
         elif url.path == "/api/status":
             self._json(200, service.status())
         elif url.path == "/api/analysis":
-            self._json(200, service.demo("normal"))
+            self._json(200, service.demo("mixed"))
         elif url.path == "/api/evaluation":
             self._json(200, service.evaluate())
         elif url.path.startswith("/api/export/"):
@@ -199,7 +212,7 @@ class SentinelHandler(BaseHTTPRequestHandler):
 
     def _post(self):
         url = urlsplit(self.path)
-        if url.path not in ("/api/demo", "/api/analyze", "/api/prepare"):
+        if url.path not in ("/api/demo", "/api/analyze", "/api/generate", "/api/prepare"):
             self._json(404, {"error": "Page inconnue."})
             return
         length = self.headers.get("Content-Length", "")
@@ -224,7 +237,9 @@ class SentinelHandler(BaseHTTPRequestHandler):
             value = json.loads(payload.decode("utf-8"))
             if not isinstance(value, dict):
                 raise ValueError("Objet JSON requis.")
-            if url.path == "/api/demo":
+            if url.path == "/api/generate":
+                self._json(200, service.generate())
+            elif url.path == "/api/demo":
                 self._json(200, service.demo(value.get("dataset")))
             else:
                 self._json(200, service.prepare())

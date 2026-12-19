@@ -160,7 +160,9 @@ def test_http_static_routes_status_and_initial_analysis(http_server):
     assert json.loads(payload)["window_minutes"] == get_settings().window_minutes
     status, _, payload = request(http_server, "GET", "/api/analysis")
     result = json.loads(payload)
-    assert status == 200 and result["source"] == "demo_normal.json" and result["results"]
+    assert status == 200 and result["source"].startswith("demo_mixte_")
+    assert len(result["results"]) == 24
+    assert 0 < result["summary"]["anomalies"] < 24
 
 
 def test_http_same_origin_demo_and_csv_download(http_server):
@@ -243,3 +245,23 @@ def test_http_prepare_calls_local_preparation_service(http_server, monkeypatch):
     status, _, content = request(http_server, "POST", "/api/prepare", b"{}", {"Content-Type": "application/json"})
     assert status == 200 and json.loads(content)["ready"] is True
     assert calls == [True]
+
+
+def test_http_generate_reuses_saved_model(http_server, monkeypatch):
+    def reject_training(*args, **kwargs):
+        pytest.fail("La génération ne doit jamais entraîner le modèle.")
+
+    monkeypatch.setattr(AnomalyDetector, "fit", reject_training)
+    before = MODEL_PATH.stat().st_mtime_ns, MODEL_PATH.read_bytes()
+    demos = []
+    for _ in range(2):
+        status, _, content = request(http_server, "POST", "/api/generate", b"{}",
+                                     {"Content-Type": "application/json"})
+        assert status == 200
+        demo = json.loads(content)
+        assert len(demo["results"]) == 24
+        assert 0 < demo["summary"]["anomalies"] < 24
+        demos.append(demo)
+    assert demos[0]["source"] != demos[1]["source"]
+    assert demos[0]["results"] != demos[1]["results"]
+    assert before == (MODEL_PATH.stat().st_mtime_ns, MODEL_PATH.read_bytes())
