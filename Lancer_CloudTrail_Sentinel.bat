@@ -6,5 +6,5 @@ if not exist ".venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
-".venv\Scripts\python.exe" web_app.py --port 8013 --open
+".venv\Scripts\python.exe" web_app.py --open
 pause

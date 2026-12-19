@@ -221,6 +221,7 @@ function renderEventChart(events) {
 function setAnalysis(analysis) {
   state.analysis = analysis;
   $("source-name").textContent = analysis.source;
+  $("audit-id").textContent = "Journal de l’analyse active · " + analysis.analysis_id;
   $("imported-events").textContent = integer(analysis.summary.imported_events);
   $("window-minutes").textContent = integer(analysis.window_minutes);
   [["metric-events", "events"], ["metric-identities", "identities"], ["metric-anomalies", "anomalies"], ["metric-alerts", "alerts"]].forEach(([id, key]) => { $(id).textContent = integer(analysis.summary[key]); });
@@ -307,6 +308,7 @@ function renderInvestigation() {
 }
 
 function renderEvaluation(evaluation) {
+  $("evaluation-id").textContent = "Journal de l’évaluation · " + evaluation.analysis_id;
   table("evaluation-metrics", [
     { label: "Méthode", key: "method" }, { label: "Precision", render: (row) => percent(row.precision) },
     { label: "Recall", render: (row) => percent(row.recall) }, { label: "F1-score", render: (row) => score(row.f1) },

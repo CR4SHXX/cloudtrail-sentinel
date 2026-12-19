@@ -5,6 +5,7 @@ import argparse
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import socket
 from pathlib import Path, PureWindowsPath
 import threading
 from urllib.parse import parse_qs, urlsplit
@@ -12,6 +13,7 @@ from uuid import uuid4
 import webbrowser
 
 from src.anomaly_detector import AnomalyDetector
+from src.audit import log_analysis
 from src.config import DATA_DIR, MODEL_PATH, ROOT, get_settings
 from src.evaluation import evaluate_independent_test
 from src.data_generator import mixed_demo
@@ -49,7 +51,7 @@ class SentinelService:
         self._model.assert_compatible(get_settings())
         return self._model
 
-    def analyze_source(self, payload, name):
+    def analyze_source(self, payload, name, *, source="import"):
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Nom de fichier invalide.")
         if isinstance(payload, bytes) and len(payload) > MAX_UPLOAD_BYTES:
@@ -59,7 +61,7 @@ class SentinelService:
             settings = get_settings()
             detector = self._detector()
             result = analyze(payload, detector, settings)
-            analysis_id = uuid4().hex
+            analysis_id = log_analysis(result, source, settings.rules.model_dump())
             dto = {
                 "analysis_id": analysis_id, "source": name, "window_minutes": settings.window_minutes,
                 "summary": {"events": len(result.events), "identities": int(result.events.identity.nunique()),
@@ -76,17 +78,19 @@ class SentinelService:
     def demo(self, dataset):
         if dataset == "mixed":
             with self._lock:
-                return self.analyze_source(mixed_demo(self._demo_seed), f"demo_mixte_{self._demo_seed}.json")
+                return self.analyze_source(mixed_demo(self._demo_seed), f"demo_mixte_{self._demo_seed}.json", source="mixed")
         if not isinstance(dataset, str) or dataset not in DEMO_FILES:
             raise ValueError("Dataset inconnu.")
         name = DEMO_FILES[dataset]
-        return self.analyze_source((DATA_DIR / name).read_bytes(), name)
+        return self.analyze_source((DATA_DIR / name).read_bytes(), name, source=dataset)
 
     def evaluate(self):
         with self._lock:
-            _, evaluation, _ = evaluate_independent_test(
-                DATA_DIR / "test.json", DATA_DIR / "test.labels.json", self._detector(), get_settings())
-            return {"metrics": records(evaluation.metrics), "delays": records(evaluation.delays),
+            settings = get_settings()
+            analysis, evaluation, _ = evaluate_independent_test(
+                DATA_DIR / "test.json", DATA_DIR / "test.labels.json", self._detector(), settings)
+            analysis_id = log_analysis(analysis, "evaluation", settings.rules.model_dump(), metrics=evaluation.metrics)
+            return {"analysis_id": analysis_id, "metrics": records(evaluation.metrics), "delays": records(evaluation.delays),
                     "errors": records(evaluation.errors)}
 
     def export(self, kind, analysis_id, window_id=None):
@@ -111,7 +115,7 @@ class SentinelService:
             seed = uuid4().int % 1_000_000_000
             if seed == self._demo_seed:
                 seed += 1
-            result = self.analyze_source(mixed_demo(seed), f"demo_mixte_{seed}.json")
+            result = self.analyze_source(mixed_demo(seed), f"demo_mixte_{seed}.json", source="generate")
             self._demo_seed = seed
             return result
 
@@ -245,8 +249,18 @@ class SentinelHandler(BaseHTTPRequestHandler):
                 self._json(200, service.prepare())
 
 
+class SentinelServer(HTTPServer):
+    # Sous Windows, SO_REUSEADDR peut répartir les requêtes entre deux serveurs.
+    allow_reuse_address = not hasattr(socket, "SO_EXCLUSIVEADDRUSE")
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def create_server(port=8000, service=None):
-    server = HTTPServer(("127.0.0.1", port), SentinelHandler)
+    server = SentinelServer(("127.0.0.1", port), SentinelHandler)
     server.service = service if service is not None else SentinelService()
     return server
 

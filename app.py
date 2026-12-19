@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.anomaly_detector import AnomalyDetector
+from src.audit import log_analysis
 from src.config import DATA_DIR, FEATURE_COLUMNS, MODEL_PATH, ROOT, RuleSettings, get_settings
 from src.pipeline import analyze, csv_bytes
 from src.rule_engine import RULE_DEFINITIONS
@@ -47,6 +48,7 @@ def cached_analysis(payload: bytes, rule_values: dict, model_stamp: int):
 
 def apply_source(payload: bytes, name: str, rules: dict, stamp: int):
     result = cached_analysis(payload, rules, stamp)
+    log_analysis(result, "streamlit", rules)
     st.session_state["source_bytes"] = payload
     st.session_state["source_name"] = name
     st.session_state["analysis"] = result
@@ -205,8 +207,9 @@ def render_investigation(result, detector):
 def test_evaluation(stamp, test_stamp, labels_stamp, rules):
     from src.evaluation import evaluate_independent_test
     settings = get_settings().model_copy(update={"rules": RuleSettings.model_validate(rules)})
-    _, evaluation, _ = evaluate_independent_test(
+    analysis, evaluation, _ = evaluate_independent_test(
         DATA_DIR / "test.json", DATA_DIR / "test.labels.json", load_detector(stamp), settings)
+    log_analysis(analysis, "streamlit_evaluation", rules, metrics=evaluation.metrics)
     return evaluation
 
 

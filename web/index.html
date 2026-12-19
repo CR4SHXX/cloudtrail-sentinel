@@ -22,6 +22,7 @@
       <button type="button" role="tab" id="tab-demos" aria-controls="panel-demos" aria-selected="false" tabindex="-1" data-page="demos">Exemples</button>
     </nav>
 
+    <p class="metadata" id="audit-id"></p>
     <p id="status" role="status" aria-live="polite"></p>
     <p id="error" role="alert" hidden></p>
 
@@ -76,6 +77,7 @@
       <section id="panel-evaluation" role="tabpanel" aria-labelledby="tab-evaluation" hidden>
         <div class="section-heading"><h2>Évaluation des modèles</h2><button type="button" id="evaluate">Évaluer</button></div>
         <p class="metadata">Données de test : test.json</p>
+        <p class="metadata" id="evaluation-id"></p>
         <div id="evaluation-metrics" class="table-wrap"></div>
         <h3>Matrice de confusion</h3><div id="confusion-matrices" class="matrices"></div>
         <h3>Délai de détection</h3><div id="evaluation-delays" class="table-wrap"></div>

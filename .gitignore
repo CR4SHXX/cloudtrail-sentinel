@@ -7,5 +7,6 @@ __pycache__/
 .ruff_cache/
 tmp/
 *.log
+/audit/
 CloudTrail_Sentinel.zip
 .streamlit/secrets.toml

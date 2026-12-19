@@ -32,6 +32,32 @@ def service():
     return SentinelService()
 
 
+def test_audit_survives_new_service_without_raw_identifiers(service):
+    from src.audit import AUDIT_DIR
+    from hashlib import sha256
+
+    result = service.analyze_source((DATA_DIR / "demo_c.json").read_bytes(), "prive.json")
+    SentinelService().demo("normal")
+    path, = AUDIT_DIR.glob(f"*_{result['analysis_id']}.json")
+    raw = path.read_text(encoding="utf-8")
+    entry = json.loads(raw)
+    assert entry["analysis_id"] == result["analysis_id"]
+    assert entry["events"] == len(result["events"])
+    assert len(entry["decisions"]) == len(result["results"])
+    assert "prive.json" not in raw
+    for decision, row in zip(entry["decisions"], result["results"]):
+        assert row["identity"] not in raw
+        assert decision["window_sha256"] == sha256(row["window_id"].encode()).hexdigest()
+        for key in ("rule_ids", "ml_anomaly", "rule_anomaly", "threshold", "anomaly_score"):
+            assert decision[key] == pytest.approx(row[key]) if isinstance(row[key], float) else decision[key] == row[key]
+
+
+def test_port_cannot_be_shared():
+    with create_server(0) as server:
+        with pytest.raises(OSError), create_server(server.server_port):
+            pass
+
+
 @pytest.mark.parametrize("dataset", ["normal", "a", "b", "c"])
 def test_html_service_demos_use_real_features_scores_and_proofs(service, detector, dataset):
     result = service.demo(dataset)
@@ -88,7 +114,12 @@ def test_html_service_unknown_demo_and_analysis_are_not_fallbacks(service):
 
 
 def test_html_service_evaluation_matches_shared_independent_test(service, detector):
+    from src.audit import AUDIT_DIR
     actual = service.evaluate()
+    path, = AUDIT_DIR.glob(f"*_{actual['analysis_id']}.json")
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    assert entry["metrics"] == actual["metrics"]
+    assert len(entry["decisions"]) == actual["metrics"][0]["n_windows"]
     _, expected, _ = evaluate_independent_test(DATA_DIR / "test.json", DATA_DIR / "test.labels.json", detector)
     assert len(actual["metrics"]) == len(expected.metrics)
     for row in actual["metrics"]:
