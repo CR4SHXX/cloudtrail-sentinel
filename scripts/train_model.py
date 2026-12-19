@@ -17,7 +17,7 @@ def train_model(train_path=DATA_DIR / "train.json", validation_path=DATA_DIR / "
     frames = []
     provenance = {}
     ranges = []
-    identity_sets = []
+    event_id_sets = []
     for name, path in (("train", Path(train_path)), ("validation", Path(validation_path))):
         records = load_events(path)
         labels_path = path.with_suffix(".labels.json")
@@ -32,10 +32,11 @@ def train_model(train_path=DATA_DIR / "train.json", validation_path=DATA_DIR / "
             raise ValueError(f"Partition {name} IAM vide.")
         frames.append(build_windows(events, settings))
         ranges.append((events.timestamp.min(), events.timestamp.max()))
-        identity_sets.append(set(events.event_id))
+        # Les mêmes utilisateurs peuvent réapparaître ; pas les mêmes événements.
+        event_id_sets.append(set(events.event_id))
         provenance[name] = {"file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                             "events": len(records), "start": str(ranges[-1][0]), "end": str(ranges[-1][1])}
-    if ranges[0][1] >= ranges[1][0] or identity_sets[0] & identity_sets[1]:
+    if ranges[0][1] >= ranges[1][0] or event_id_sets[0] & event_id_sets[1]:
         raise ValueError("Train et validation doivent être chronologiquement séparés, sans événement partagé.")
     detector = AnomalyDetector().fit(frames[0], frames[1], settings)
     detector.metadata["provenance"] = provenance

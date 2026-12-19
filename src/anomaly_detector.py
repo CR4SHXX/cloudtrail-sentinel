@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 import sklearn
 from sklearn.ensemble import IsolationForest
+from sklearn.exceptions import NotFittedError
+from sklearn.utils.validation import check_is_fitted
 
 from src.config import FEATURE_COLUMNS, PRIVILEGE_ACTIONS, SENSITIVE_ACTIONS, Settings, get_settings
 
@@ -37,6 +39,8 @@ def numeric_features(windows: pd.DataFrame) -> pd.DataFrame:
     missing = set(FEATURE_COLUMNS) - set(windows.columns)
     if missing:
         raise ValueError(f"Caractéristiques manquantes : {', '.join(sorted(missing))}")
+    if windows.columns[windows.columns.isin(FEATURE_COLUMNS)].duplicated().any():
+        raise ValueError("Les colonnes de caractéristiques ne doivent pas être dupliquées.")
     try:
         values = windows.loc[:, FEATURE_COLUMNS].astype(float)
     except (TypeError, ValueError) as exc:
@@ -57,6 +61,11 @@ class AnomalyDetector:
 
     def fit(self, train_windows: pd.DataFrame, validation_windows: pd.DataFrame,
             settings: Settings | None = None) -> "AnomalyDetector":
+        """Apprend sur train puis calibre sur validation, toutes deux normales.
+
+        scripts.train_model contrôle les labels et la séparation des fichiers ;
+        cette méthode reçoit uniquement les fenêtres numériques déjà préparées.
+        """
         settings = settings or get_settings()
         train = numeric_features(train_windows)
         validation = numeric_features(validation_windows)
@@ -71,6 +80,8 @@ class AnomalyDetector:
         )
         self.model.fit(train)
         validation_scores = -self.model.score_samples(validation)
+        # Le quantile supérieur et la comparaison stricte évitent de forcer des
+        # anomalies lorsque plusieurs fenêtres ont exactement le même score.
         self.threshold = float(np.quantile(validation_scores, 1 - settings.model.validation_fpr, method="higher"))
         self.settings = settings
         self.metadata = {
@@ -127,18 +138,29 @@ class AnomalyDetector:
     def load(cls, path: str | Path) -> "AnomalyDetector":
         # joblib désérialise du Python : appeler uniquement sur un modèle local de confiance.
         bundle = joblib.load(path)
-        if not isinstance(bundle, dict) or bundle.get("metadata", {}).get("schema_version") != 1:
+        required = {"model", "threshold", "settings", "metadata"}
+        if not isinstance(bundle, dict) or not required <= bundle.keys():
+            raise ValueError("Format de modèle incomplet. Réentraînez le modèle local.")
+        metadata = bundle["metadata"]
+        if not isinstance(metadata, dict) or metadata.get("schema_version") != 1:
             raise ValueError("Format de modèle inconnu. Réentraînez le modèle local.")
-        if bundle["metadata"].get("sklearn_version") != sklearn.__version__:
+        if metadata.get("sklearn_version") != sklearn.__version__:
             raise ValueError("Version scikit-learn différente de l'entraînement. Réentraînez le modèle.")
         detector = cls()
         detector.model = bundle["model"]
-        detector.threshold = float(bundle["threshold"])
-        detector.settings = Settings.model_validate(bundle["settings"])
-        detector.metadata = bundle["metadata"]
+        try:
+            detector.threshold = float(bundle["threshold"])
+            detector.settings = Settings.model_validate(bundle["settings"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Seuil ou configuration du modèle invalide.") from exc
+        detector.metadata = metadata
         if not isinstance(detector.model, IsolationForest) or not np.isfinite(detector.threshold):
             raise ValueError("Le fichier ne contient pas un Isolation Forest valide.")
         detector.assert_compatible(detector.settings)
+        try:
+            check_is_fitted(detector.model, attributes=["estimators_", "feature_names_in_"])
+        except NotFittedError as exc:
+            raise ValueError("Le fichier contient un modèle non entraîné.") from exc
         if list(detector.model.feature_names_in_) != FEATURE_COLUMNS:
             raise ValueError("Liste des caractéristiques incompatible.")
         return detector
