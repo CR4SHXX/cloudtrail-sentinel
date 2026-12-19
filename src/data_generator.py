@@ -272,6 +272,25 @@ class _Dataset:
         }
 
 
+def mixed_demo(seed: int) -> bytes:
+    """Simulation indépendante des partitions expérimentales, générée en mémoire."""
+    demo = _Dataset("demo_mixte", seed)
+    rng = demo.rng
+    start = datetime(2026, 4, 13, 9, tzinfo=timezone.utc)
+    unusual = set(rng.sample(range(1, 8), 2) + rng.sample(range(8, 24), rng.randint(3, 6)))
+    for index in range(24):
+        user = rng.choice(IDENTITIES)
+        window = start + timedelta(minutes=15 * index)
+        if index in unusual:
+            count = rng.randint(18, 45)
+            demo.add_session(user, window, rng.choices(READ_ACTIONS, k=count),
+                             scenario_type="C", is_anomaly=True, external_ip=True,
+                             denied_indices=set(rng.sample(range(count), rng.randint(6, 14))))
+        else:
+            demo.add_session(user, window, rng.choices(READ_ACTIONS, k=rng.randint(4, 10)))
+    return json.dumps({"Records": demo.events}).encode()
+
+
 def generate_all(output_dir: str | Path, seed: int = 42) -> dict[str, Any]:
     """Écrit les partitions et démonstrations ; retourne le manifeste mesuré."""
     output_dir = Path(output_dir)
