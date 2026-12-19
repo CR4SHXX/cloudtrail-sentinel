@@ -129,3 +129,93 @@ def test_empty_evaluation_rejected():
     results, labels = _sample()
     with pytest.raises(ValueError, match="Aucune fenêtre"):
         evaluate_results(results.iloc[:0], labels)
+
+
+@pytest.mark.parametrize("column", ["rule_anomaly", "ml_anomaly"])
+@pytest.mark.parametrize("value", [0, "false", None])
+def test_predictions_must_be_boolean(column, value):
+    results, labels = _sample()
+    results[column] = results[column].astype(object)
+    results.at[0, column] = value
+    with pytest.raises(ValueError, match="booléens"):
+        evaluate_results(results, labels)
+
+
+def test_duplicate_columns_have_explicit_error():
+    results, labels = _sample()
+    results = pd.concat([results, results[["rule_anomaly"]]], axis=1)
+    with pytest.raises(ValueError, match="dupliquées"):
+        evaluate_results(results, labels)
+
+
+@pytest.mark.parametrize("event_ids", [[], "event-0", [["event-0"]], [1], ["event-0", "event-0"]])
+def test_invalid_event_references_have_explicit_error(event_ids):
+    results, labels = _sample()
+    results.at[0, "event_ids"] = event_ids
+    with pytest.raises(ValueError, match="event_ids|eventID|une fenêtre évaluée"):
+        evaluate_results(results, labels)
+
+
+@pytest.mark.parametrize("change", ["duplicate_window", "missing_column", "zero_duration", "naive_date"])
+def test_invalid_windows_are_rejected(change):
+    results, labels = _sample()
+    if change == "duplicate_window":
+        results.at[1, "window_id"] = results.at[0, "window_id"]
+    elif change == "missing_column":
+        results = results.drop(columns="identity")
+    elif change == "zero_duration":
+        results.at[0, "window_end"] = results.at[0, "window_start"]
+    else:
+        results["window_start"] = results.window_start.dt.tz_localize(None)
+    with pytest.raises(ValueError):
+        evaluate_results(results, labels)
+
+
+def test_metrics_and_errors_when_every_prediction_is_wrong():
+    results, labels = _sample(truth=(True, False), rule=(False, True), ml=(False, True))
+    evaluation = evaluate_results(results, labels)
+    for row in evaluation.metrics.itertuples():
+        assert (row.tp, row.fp, row.tn, row.fn) == (0, 1, 0, 1)
+        assert row.precision == row.recall == row.f1 == 0
+        assert row.fpr == 1
+    for _, errors in evaluation.errors.groupby("method"):
+        assert errors.window_id.tolist() == ["window-0", "window-1"]
+        assert errors.error_type.tolist() == ["FN", "FP"]
+        assert errors.prediction.tolist() == [False, True]
+
+
+def test_delay_spanning_windows_uses_first_alerted_end_even_if_unsorted():
+    results, labels = _sample(truth=(True, True, True), rule=(False, True, True), ml=(True, False, True))
+    scenario = labels["scenarios"][0]
+    scenario["end"] = labels["scenarios"][-1]["end"]
+    labels["scenarios"] = [scenario]
+    for label in labels["events"].values():
+        label["scenario_id"] = scenario["scenario_id"]
+    evaluation = evaluate_results(results.iloc[::-1], labels)
+    delays = evaluation.delays.set_index("method")
+    assert len(delays) == 2  # Un épisode, même s'il traverse trois fenêtres.
+    assert delays.loc["Règles", "delay_seconds"] == 28 * 60
+    assert delays.loc["Isolation Forest", "delay_seconds"] == 13 * 60
+    assert evaluation.metrics.set_index("method").loc["Règles", "recall"] == pytest.approx(2 / 3)
+
+
+def test_subset_excludes_unseen_scenarios_and_does_not_mutate_labels():
+    results, labels = _sample()
+    original = copy.deepcopy(labels)
+    evaluation = evaluate_results(results.iloc[:1], labels)
+    assert set(evaluation.delays.scenario_id) == {"scenario-0"}
+    assert evaluation.metrics.n_windows.tolist() == [1, 1]
+    assert labels == original
+
+
+@pytest.mark.parametrize("boundary,accepted", [("start_at_window_end", False), ("end_at_window_start", True)])
+def test_scenario_overlap_respects_half_open_window(boundary, accepted):
+    results, labels = _sample(truth=(True,), rule=(True,), ml=(True,))
+    time = results.iloc[0].window_end if boundary == "start_at_window_end" else results.iloc[0].window_start
+    labels["scenarios"][0]["start"] = time.isoformat()
+    labels["scenarios"][0]["end"] = time.isoformat()
+    if accepted:
+        assert evaluate_results(results, labels).delays.delay_seconds.tolist() == [900, 900]
+    else:
+        with pytest.raises(ValueError, match="dates incohérentes"):
+            evaluate_results(results, labels)

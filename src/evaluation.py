@@ -38,12 +38,12 @@ def evaluate_independent_test(test_path, labels_path, detector, settings=None):
     settings = settings or get_settings()
     analysis = analyze(test_path, detector, settings)
     provenance = detector.metadata.get("provenance", {})
-    if not {"train", "validation"} <= set(provenance):
+    if not isinstance(provenance, dict) or not {"train", "validation"} <= provenance.keys():
         raise ValueError("Provenance train/validation absente : utilisez scripts.train_model.")
     test_hash = hashlib.sha256(test_path.read_bytes()).hexdigest()
     for partition in ("train", "validation"):
         reference = provenance[partition]
-        if "end" not in reference or "sha256" not in reference:
+        if not isinstance(reference, dict) or not {"end", "sha256"} <= reference.keys():
             raise ValueError("Provenance d'entraînement incomplète.")
         end = _utc(reference["end"], f"Fin de {partition}")
         if analysis.events.timestamp.min() <= end:
@@ -52,8 +52,18 @@ def evaluate_independent_test(test_path, labels_path, detector, settings=None):
             raise ValueError("Le test ne doit pas réutiliser un fichier d'entraînement/validation.")
     labels = json.loads(labels_path.read_text(encoding="utf-8"))
     expected_ids = {record["eventID"] for record in load_events(test_path)}
-    if not isinstance(labels, dict) or set(labels.get("events", {})) != expected_ids:
+    if (not isinstance(labels, dict) or not isinstance(labels.get("events"), dict)
+            or set(labels["events"]) != expected_ids):
         raise ValueError("La vérité terrain doit couvrir exactement les événements du fichier de test.")
+    mapping, scenarios = _validate_labels(labels)
+    # Le chevauchement scénario/fenêtre ne garantit pas que chaque événement
+    # appartient aux dates annoncées. Ce contrôle utilise les traces réelles.
+    for event in analysis.events.itertuples(index=False):
+        scenario = scenarios[mapping[event.event_id]["scenario_id"]]
+        if event.identity != scenario["identity"]:
+            raise ValueError(f"Identité incohérente pour l'événement {event.event_id}.")
+        if not scenario["start"] <= event.timestamp <= scenario["end"]:
+            raise ValueError(f"Événement {event.event_id} hors des dates de son scénario.")
     return analysis, evaluate_results(analysis.results, labels), labels
 
 
@@ -117,6 +127,8 @@ def evaluate_results(results: pd.DataFrame, labels: dict) -> EvaluationResult:
     Les scénarios annotés hors du sous-ensemble évalué ne sont pas comptés dans
     les délais. Les appels CLI vérifient en plus la couverture du fichier entier.
     """
+    if results.columns.duplicated().any():
+        raise ValueError("Les colonnes d'évaluation ne doivent pas être dupliquées.")
     required = {"window_id", "identity", "window_start", "window_end", "event_ids", *METHODS.values()}
     missing_columns = required - set(results.columns)
     if missing_columns:
@@ -126,6 +138,7 @@ def evaluate_results(results: pd.DataFrame, labels: dict) -> EvaluationResult:
     if results["window_id"].duplicated().any():
         raise ValueError("Chaque window_id doit être unique.")
     mapping, scenarios = _validate_labels(labels)
+    known_event_ids = set(mapping)
     labeled = results.copy()
     for column in METHODS.values():
         if any(not isinstance(value, (bool, np.bool_)) for value in labeled[column]):
@@ -139,10 +152,12 @@ def evaluate_results(results: pd.DataFrame, labels: dict) -> EvaluationResult:
     for row in labeled.itertuples(index=False):
         if not isinstance(row.event_ids, (list, tuple)) or not row.event_ids:
             raise ValueError("Chaque fenêtre doit référencer une liste event_ids non vide.")
+        if any(not isinstance(event_id, str) or not event_id for event_id in row.event_ids):
+            raise ValueError("Chaque eventID évalué doit être une chaîne non vide.")
         if len(set(row.event_ids)) != len(row.event_ids) or seen_events.intersection(row.event_ids):
             raise ValueError("Un événement ne peut appartenir qu'à une fenêtre évaluée.")
         seen_events.update(row.event_ids)
-        missing = set(row.event_ids) - set(mapping)
+        missing = set(row.event_ids) - known_event_ids
         if missing:
             raise ValueError(f"Labels manquants pour {len(missing)} événement(s), dont {sorted(missing)[0]}.")
         associated = sorted({mapping[event_id]["scenario_id"] for event_id in row.event_ids})
@@ -178,26 +193,33 @@ def evaluate_results(results: pd.DataFrame, labels: dict) -> EvaluationResult:
             error = labeled.iloc[index].to_dict()
             error.update(method=method, error_type="FN" if truth[index] else "FP", prediction=bool(prediction[index]))
             errors.append(error)
-        for scenario_id, scenario in scenarios.items():
-            if not scenario["is_anomaly"]:
-                continue
-            candidate = labeled[labeled["scenario_ids"].map(lambda values: scenario_id in values)]
-            if candidate.empty:
-                continue
-            alerted = candidate[candidate[column]].sort_values("window_end")
-            detected = not alerted.empty
-            first = alerted.iloc[0].window_end if detected else pd.NaT
-            delay = (first - scenario["start"]).total_seconds() if detected else None
-            if delay is not None and delay < 0:
-                raise ValueError(f"Alerte antérieure au début du scénario {scenario_id}.")
-            delays.append({
-                "method": method, "scenario_id": scenario_id, "scenario_type": scenario["scenario_type"],
-                "identity": scenario["identity"], "start": scenario["start"],
-                "detected": detected, "first_alert_at": first, "delay_seconds": delay,
-            })
+        delays.extend(_scenario_delays(labeled, scenarios, method, column))
     error_columns = list(labeled.columns) + ["method", "error_type", "prediction"]
     return EvaluationResult(
         pd.DataFrame(metrics, columns=METRIC_COLUMNS), labeled,
         pd.DataFrame(delays, columns=DELAY_COLUMNS),
         pd.DataFrame(errors, columns=error_columns),
     )
+
+
+def _scenario_delays(labeled: pd.DataFrame, scenarios: dict, method: str, column: str) -> list[dict]:
+    """Mesure les épisodes suspects vus, séparément des métriques par fenêtre."""
+    delays = []
+    for scenario_id, scenario in scenarios.items():
+        if not scenario["is_anomaly"]:
+            continue
+        candidate = labeled[labeled["scenario_ids"].map(lambda values: scenario_id in values)]
+        if candidate.empty:
+            continue
+        alerted = candidate[candidate[column]].sort_values("window_end")
+        detected = not alerted.empty
+        first = alerted.iloc[0].window_end if detected else pd.NaT
+        delay = (first - scenario["start"]).total_seconds() if detected else None
+        if delay is not None and delay < 0:
+            raise ValueError(f"Alerte antérieure au début du scénario {scenario_id}.")
+        delays.append({
+            "method": method, "scenario_id": scenario_id, "scenario_type": scenario["scenario_type"],
+            "identity": scenario["identity"], "start": scenario["start"],
+            "detected": detected, "first_alert_at": first, "delay_seconds": delay,
+        })
+    return delays
