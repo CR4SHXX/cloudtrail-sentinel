@@ -1,5 +1,11 @@
 # CloudTrail Sentinel
 
+## Livrables du projet 13
+
+- [Rapport de soutenance à consulter en priorité](output/pdf/Rapport_Projet13_v2.pdf) et [sources LaTeX](output/Sources_Projet13_v2.zip)
+- [PowerPoint animé avec notes orales](output/CloudTrail_Sentinel_EMSI.pptx) et [version HTML hors ligne](output/Soutenance_CloudTrail_Sentinel.html)
+- [Protocole de démonstration](docs/soutenance.md) et [résultats expérimentaux](reports/resultats.md)
+
 **Détection intelligente d'anomalies IAM dans des journaux AWS CloudTrail simulés.** Projet académique Python 3.11, module Intelligence Artificielle pour la Cybersécurité, 5e année d'ingénierie cybersécurité à l'EMSI.
 
 L'application compare quatre règles explicites à un véritable **Isolation Forest** entraîné sur des comportements normaux. Elle permet d'importer des événements, d'investiguer les fenêtres signalées et de mesurer les performances sur un test indépendant. Une anomalie statistique constitue un signal à examiner, jamais une preuve de compromission.
@@ -71,6 +77,8 @@ Pour utiliser l'interface Streamlit initiale, double-cliquer sur `Lancer_Streaml
 
 Les données et le modèle préproduits sont inclus. Si le modèle provient d'une autre version de scikit-learn, réexécuter `scripts.bootstrap`. Il n'est pas nécessaire d'installer AWS CLI ou de configurer des identifiants. Le dossier `.venv` et l'interpréteur `.runtime` de cette machine sont exclus du dépôt et doivent être recréés sur une autre machine.
 
+Le lanceur Windows et la commande Python utilisent tous deux le port 8000. Si le port est occupé, fermez l’ancienne instance avec Ctrl+C dans sa console ou lancez `.\.venv\Scripts\python.exe web_app.py --port 8013 --open` pour utiliser un autre port.
+
 ## Reproduire chaque phase séparément
 
 ```powershell
@@ -91,7 +99,22 @@ Les données et le modèle préproduits sont inclus. Si le modèle provient d'un
 .\.venv\Scripts\python.exe -m scripts.build_report
 ```
 
-`scripts.bootstrap` effectue les trois premières étapes. L'interface HTML permet aussi de préparer les données et le modèle lorsqu'ils sont absents ; cette action appelle le même bootstrap. L'interface Streamlit conserve son bouton **Générer, entraîner et évaluer**. Un changement de durée des fenêtres, d'horaires ou de liste de caractéristiques exige un réentraînement ; le contrat sauvegardé empêche une inférence silencieusement incompatible. Pour tester une autre graine, utiliser `scripts.generate_data --seed N`, puis entraîner et évaluer ; bootstrap revient volontairement à la graine 42.
+`scripts.bootstrap` effectue les trois premières étapes. Dans l’interface HTML, **Entraîner le modèle** utilise les fichiers d’entraînement et de validation déjà présents. **Générer et analyser** crée une simulation en mémoire avec le modèle enregistré. Si les fichiers de données manquent, relancez la commande de préparation complète. L'interface Streamlit conserve son bouton **Générer, entraîner et évaluer**. Un changement de durée des fenêtres, d'horaires ou de liste de caractéristiques exige un réentraînement ; le contrat sauvegardé empêche une inférence silencieusement incompatible. Pour tester une autre graine, utiliser `scripts.generate_data --seed N`, puis entraîner et évaluer ; bootstrap revient volontairement à la graine 42.
+
+## Source et conditions d’utilisation des données
+
+Le binôme génère les [données de laboratoire](data/) avec le [générateur Python](src/data_generator.py) et le [script de préparation](scripts/generate_data.py). Le [format CloudTrail d’AWS](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html) sert de référence pour la structure. Le [manifeste](data/manifest.json) précise la graine, les effectifs et les empreintes des fichiers.
+
+Ces scénarios fictifs servent aux exercices, à la soutenance et à la reproduction locale des mesures. Pour comparer deux essais, conservez la graine, les partitions et les fichiers d’étiquettes associés. Les fréquences observées décrivent le simulateur. Pour une redistribution au-delà de ce cadre pédagogique, consultez les auteurs du projet. Les journaux importés par un utilisateur restent soumis aux conditions de leur source.
+
+| Champ JSON | Format et usage |
+|---|---|
+| `Records` | Tableau d’événements du journal simulé |
+| `eventID`, `eventTime` | Identifiant texte unique et date ISO 8601 avec fuseau, convertie en UTC |
+| `eventSource`, `eventName`, `awsRegion`, `sourceIPAddress` | Chaînes décrivant le service, l’opération, la région et la source |
+| `userIdentity` | Objet avec type et ARN ou couple compte/principal |
+| `errorCode` | Texte facultatif servant au décompte des échecs |
+| `*.labels.json` | Pour chaque identifiant, booléen `is_anomaly` et chaînes `scenario_id`, `scenario_type`. Les étiquettes restent à part des entrées du modèle. |
 
 ## Dataset et scénarios
 
@@ -166,6 +189,16 @@ Un compteur d'alertes compte une alerte par méthode et fenêtre ; plusieurs rè
 
 Le [déroulé de soutenance](docs/soutenance.md) propose sept minutes de démonstration et quinze questions techniques. Le choix des fenêtres dans l'onglet d'investigation permet aussi d'examiner une activité normale.
 
+## Journal d’audit
+
+Chaque analyse réussie des interfaces HTML et Streamlit et chaque nouveau calcul d’évaluation créent un fichier local `audit/<date UTC>_<identifiant>.json`. L’interface HTML affiche cet identifiant. Après redémarrage, retrouvez le fichier correspondant dans le dossier `audit`. Pour consulter la dernière entrée dans PowerShell, ouvrez le dossier du projet puis lancez
+
+```powershell
+Get-ChildItem .\audit\*.json | Sort-Object Name -Descending | Select-Object -First 1 | Get-Content -Raw -Encoding UTF8
+```
+
+Chaque entrée contient les volumes, les seuils des règles et les décisions par fenêtre, avec les règles déclenchées, le score et le seuil du modèle. Une évaluation ajoute ses métriques. Le SHA-256 du champ `window_id` encodé en UTF-8 permet de retrouver une fenêtre depuis un export. Les identités, adresses IP et noms des fichiers importés restent hors du journal. Les fichiers persistent jusqu’à leur suppression locale et Git les ignore. Les rapports du script en ligne de commande se trouvent dans `reports/`.
+
 ## Résultats expérimentaux
 
 Les résultats vérifiés de cette livraison sont consignés dans [reports/resultats.md](reports/resultats.md). Ils proviennent exclusivement de l'exécution du pipeline. Les artefacts de référence sont :
@@ -175,7 +208,7 @@ Les résultats vérifiés de cette livraison sont consignés dans [reports/resul
 - `reports/predictions.csv` : toutes les fenêtres et les deux décisions ;
 - `reports/errors.csv` : faux positifs et faux négatifs avec contexte ;
 - `reports/detection_delays.csv` : première alerte et scénarios manqués ;
-- `output/pdf/rapport_cloudtrail_sentinel.pdf` : rapport académique de dix pages.
+- `output/pdf/rapport_cloudtrail_sentinel.pdf` : ancienne édition expérimentale produite par le script de rapport.
 
 Le rapport expérimental décrit le protocole scientifique et l'interface Streamlit initiale, qui reste disponible. L'ajout de l'interface HTML conserve les données, les moteurs et les mesures de cette expérience.
 
@@ -207,4 +240,4 @@ Les dépendances directes sont épinglées dans `requirements.txt`. `requirement
 - [AWS - Journalisation IAM et STS avec CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html)
 - [scikit-learn - IsolationForest](https://scikit-learn.org/1.6/modules/generated/sklearn.ensemble.IsolationForest.html)
 
-Le dossier est prêt à être versionné et publié sur GitHub. Aucune publication distante n'est nécessaire pour l'exécuter.
+Une fois les dépendances installées, le laboratoire fonctionne hors ligne.
