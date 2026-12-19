@@ -59,6 +59,9 @@ def evaluate_rules(
     Une règle détectée reste une hypothèse à investiguer. Les seuils ne sont
     jamais ajustés en fonction du label réel. R02 ne franchit pas la frontière
     d'une fenêtre, limite volontaire de cette baseline simple.
+    Les entrées viennent de prepare_events/build_windows : chaque eventID est
+    unique et chaque fenêtre ne contient qu'une identité. Les preuves détaillées
+    sont dans rule_alerts ; une même fenêtre peut déclencher plusieurs règles.
     """
     settings = settings or get_settings()
     thresholds = settings.rules
@@ -87,12 +90,15 @@ def evaluate_rules(
                 privilege, privilege_changes=len(privilege),
             ))
 
-        success = group["error_code"].fillna("").astype(str).eq("")
-        keys = group[group["event_name"].eq("CreateAccessKey") & success]
-        for _, key in keys.iterrows():
-            following = group[group["timestamp"] > key["timestamp"]]
+        successful = group["error_code"].fillna("").astype(str).eq("")
+        successful_keys = group[group["event_name"].eq("CreateAccessKey") & successful]
+        if not successful_keys.empty:
+            # La première création réussie maximise le nombre d'appels suivants.
+            # Si elle ne suffit pas, aucune création plus tardive ne peut suffire.
+            first_key = successful_keys.iloc[:1]
+            following = group[group["timestamp"] > first_key.iloc[0]["timestamp"]]
             if len(following) >= thresholds.access_key_followup_events:
-                proofs = pd.concat([key.to_frame().T, following], ignore_index=True)
+                proofs = pd.concat([first_key, following], ignore_index=True)
                 alerts.append(_alert(
                     "R02", (
                         "CreateAccessKey réussi puis "
@@ -100,7 +106,6 @@ def evaluate_rules(
                         "strictement postérieurs dans la fenêtre"
                     ), proofs, followup_events=len(following),
                 ))
-                break
 
         denied = group[group["error_code"].isin(["AccessDenied", "AccessDeniedException"])]
         if len(denied) >= thresholds.access_denied:

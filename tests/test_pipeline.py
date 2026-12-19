@@ -44,6 +44,16 @@ def test_demo_pipeline_uses_real_model_and_traceable_events(pipeline_context, de
         assert set(alert["event_ids"]) <= known_events
         window = analysis.results.loc[analysis.results.window_id == alert["window_id"]].iloc[0]
         assert window.rule_anomaly if alert["method"] == "Règles" else window.ml_anomaly
+    for window in analysis.results.itertuples(index=False):
+        assert window.rule_anomaly == bool(window.rule_alerts)
+        assert window.rule_ids == [alert["rule_id"] for alert in window.rule_alerts]
+        for alert in window.rule_alerts:
+            assert alert["event_ids"]
+            assert set(alert["event_ids"]) <= set(window.event_ids)
+            evidence = analysis.events.set_index("event_id").loc[alert["event_ids"]]
+            assert evidence.identity.eq(window.identity).all()
+            assert (evidence.timestamp >= window.window_start).all()
+            assert (evidence.timestamp < window.window_end).all()
     # Les labels restent consultables séparément mais ne sont pas dans le pipeline.
     assert not {"label", "scenario_type", "scenario_id", "is_anomaly"} & set(analysis.events.columns)
     assert not {"label", "scenario_type", "scenario_id", "is_anomaly"} & set(analysis.windows.columns)
@@ -118,3 +128,15 @@ def test_csv_sanitizes_external_text_formulas():
     assert restored.identity.iloc[1] == "' +2"
     assert restored.identity.iloc[2] == "'@SUM(A1)"
     assert restored.identity.iloc[3] == source.identity.iloc[3]
+
+
+def test_pipeline_preserves_preparation_output(pipeline_context):
+    directory, model, settings, _ = pipeline_context
+    source = directory / "demo_normal.json"
+    expected_events = prepare_events(load_events(source), settings)
+    expected_windows = build_windows(expected_events, settings)
+    result = analyze(source, model, settings)
+    pd.testing.assert_frame_equal(result.events, expected_events)
+    pd.testing.assert_frame_equal(result.windows, expected_windows)
+    with pytest.raises(DataValidationError, match="JSON invalide"):
+        analyze(b'{"Records": [}', model, settings)
